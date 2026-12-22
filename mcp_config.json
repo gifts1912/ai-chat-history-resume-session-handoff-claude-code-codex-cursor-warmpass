@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "warmpass-mcp@0.1.17",
+        "warmpass-mcp@0.1.18",
         "mcp"
       ]
     }

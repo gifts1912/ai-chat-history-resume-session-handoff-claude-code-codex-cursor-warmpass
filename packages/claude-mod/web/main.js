@@ -1409,8 +1409,17 @@
       subEl.textContent = tPay(isCard ? "cardPaySub" : "wechatPaySub");
       if (productLabelEl)
         productLabelEl.textContent = tPay("wechatPayProduct");
-      if (noteEl)
-        noteEl.textContent = tPay("wechatPayNote");
+      if (noteEl) {
+        let noteText = tPay("wechatPayNote");
+        if (current.mode !== "card" && current.amountFen > 0) {
+          const livePrice = formatRmb(current.amountFen);
+          const staticTag = ui.tLocale ? ui.tLocale("zh", "proPriceTag") : tPay("proPriceTag");
+          const staticPrice = /^¥\d+(?:\.\d+)?/.exec(staticTag.trim())?.[0];
+          if (staticPrice && staticPrice !== livePrice)
+            noteText = noteText.replace(staticPrice, livePrice);
+        }
+        noteEl.textContent = noteText;
+      }
       if (expiredLabelEl)
         expiredLabelEl.textContent = tPay("wechatPayExpired");
       refreshBtn.textContent = tPay("wechatPayRefresh");
@@ -1892,8 +1901,9 @@
       const shown2 = /* @__PURE__ */ new Set([...topFeatures, ...askedFeature ? [askedFeature] : []]);
       for (const li of list.querySelectorAll("li"))
         li.hidden = !allFeatures && !shown2.has(li.dataset.feature ?? "");
-      moreFeatures.hidden = FEATURES2.every((f) => shown2.has(f));
-      moreFeatures.textContent = t(allFeatures ? "paywallLess" : "paywallMore", { count: FEATURES2.length });
+      const allShown = FEATURES2.every((f) => shown2.has(f));
+      moreFeatures.hidden = allShown;
+      moreFeatures.textContent = allShown ? "" : t(allFeatures ? "paywallLess" : "paywallMore", { count: FEATURES2.length });
       moreFeatures.setAttribute("aria-expanded", String(allFeatures));
       priceTag.hidden = assure.hidden = isApple || state.pro;
       if (isApple)
@@ -2224,7 +2234,10 @@
       message.hidden = true;
       try {
         const effectiveLocale = localeOverride ?? locale();
-        const result = localeOverride ? await host.orderPro({ locale: localeOverride }) : await orderOrPrepared();
+        let result = localeOverride ? await host.orderPro({ locale: localeOverride }) : await orderOrPrepared();
+        if (!localeOverride && (effectiveLocale === "en" && result.status === "qr" || effectiveLocale === "zh" && result.status === "redirect")) {
+          result = await host.orderPro({ locale: effectiveLocale });
+        }
         if (result.status === "active") {
           licenseKnown = true;
           const wasPro = state.pro;
@@ -2434,10 +2447,10 @@
     });
     listen(closeButton, "click", closeUpgrade);
     function updateModalAccessibility(accessible) {
-      card.setAttribute("aria-modal", String(accessible));
       const feedbackDialog = document.getElementById("yunfan-feedback");
       const reviewBanner = document.getElementById("yunfan-review-banner");
       const fbOpen = Boolean(feedbackUi?.isOpen());
+      card?.setAttribute("aria-modal", String(!dialog?.hidden && !fbOpen));
       for (const child of document.body.children) {
         if (child instanceof HTMLElement && child !== dialog && child !== feedbackDialog && child !== reviewBanner && child !== ahaBanner && child.tagName !== "SCRIPT") {
           child.inert = fbOpen || !dialog.hidden && (accessible || child !== toolbar);
@@ -3814,7 +3827,7 @@
     async function orderPro(opts) {
       let result;
       try {
-        const loc = opts?.locale ? { locale: opts.locale } : locale();
+        const loc = opts?.locale ? { locale: opts.locale, paymentLocale: opts.locale } : locale();
         result = (await request("order-pro", { ...loc, ...opts?.prepared && { prepared: true } })).result;
       } catch (error) {
         if (!(error instanceof AccountRequestError) || error.status !== 501)
