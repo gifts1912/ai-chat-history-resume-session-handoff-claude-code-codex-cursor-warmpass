@@ -9009,7 +9009,8 @@ function createServiceContext(kit, storage, getOrigin, options) {
           --ctx.ownWrites;
         }
       },
-      ...storage.stamp && { stamp: () => storage.stamp() }
+      ...storage.stamp && { stamp: () => storage.stamp() },
+      ...storage.temporary && { temporary: () => storage.temporary() }
     },
     getOrigin,
     loginOnly: options.loginOnly,
@@ -9553,23 +9554,108 @@ async function localInstallId(kit) {
   const value = (await atomicCreateIfMissing(path12, generated)).trim();
   return /^[A-Za-z0-9_:-]{8,64}$/.test(value) ? value : void 0;
 }
+var shortHash = (text3) => (0, import_node_crypto2.createHash)("sha256").update(text3).digest("hex").slice(0, 12);
+function sessionFallbackDir(kit, path12) {
+  let user = "user";
+  try {
+    user = String(process.getuid?.() ?? (0, import_node_os4.userInfo)().username).replace(/[^\w.-]/g, "_") || user;
+  } catch {
+  }
+  return (0, import_node_path13.join)((0, import_node_os4.tmpdir)(), `${kit.config.homeDir.replace(/^\./, "")}-session-${user}-${shortHash(path12)}`);
+}
+async function isPrivate(target, kind) {
+  const found = await (0, import_promises2.lstat)(target).catch(() => void 0);
+  if (!found || !(kind === "directory" ? found.isDirectory() : found.isFile()))
+    return false;
+  return !process.getuid || found.uid === process.getuid() && (found.mode & 63) === 0;
+}
+async function replaceFile(path12, content) {
+  const temporary = path12 + "." + (0, import_node_crypto2.randomUUID)();
+  try {
+    await (0, import_promises2.writeFile)(temporary, content, { mode: 384, flag: "wx" });
+    await (0, import_promises2.rename)(temporary, path12).catch(async (error62) => {
+      if (process.platform !== "win32")
+        throw error62;
+      await new Promise((resolve5) => setTimeout(resolve5, 50));
+      await (0, import_promises2.rename)(temporary, path12);
+    });
+  } finally {
+    await (0, import_promises2.rm)(temporary, { force: true }).catch(() => {
+    });
+  }
+}
+var tokenOf = (text3) => {
+  try {
+    return JSON.parse(text3 || "{}").token;
+  } catch {
+    return void 0;
+  }
+};
 function fileSessionStorage(kit, path12 = (0, import_node_path13.join)(home(kit), "billing-session")) {
+  const fallbackDir = sessionFallbackDir(kit, path12);
+  const fallback = (0, import_node_path13.join)(fallbackDir, "billing-session");
+  const readText = (file2) => (0, import_promises2.readFile)(file2, "utf8").then((s) => s.trim(), () => void 0);
+  let temporary = false;
+  async function latest() {
+    const memory = kit.sessionMemory.get(path12);
+    const main = await (0, import_promises2.stat)(path12).catch(() => void 0);
+    const spare = await isPrivate(fallbackDir, "directory") && await isPrivate(fallback, "file") ? await (0, import_promises2.stat)(fallback).catch(() => void 0) : void 0;
+    const mainAt = main?.mtimeMs ?? -1;
+    const spareAt = spare?.mtimeMs ?? -1;
+    if (memory && memory.at >= Math.max(mainAt, spareAt))
+      return { value: memory.value, temporary: true };
+    if (spare && spareAt >= mainAt)
+      return { value: await readText(fallback) || void 0, temporary: true };
+    return { value: await readText(path12) || void 0, temporary: false };
+  }
+  async function unsaved(value, elsewhere) {
+    const token = tokenOf(value);
+    return elsewhere && token !== void 0 && token !== tokenOf(await readText(path12));
+  }
   return {
-    read: () => (0, import_promises2.readFile)(path12, "utf8").then((s) => s.trim() || void 0, () => void 0),
+    async read() {
+      const found = await latest();
+      temporary = await unsaved(found.value, found.temporary);
+      return found.value;
+    },
     // Every write renames a new file into place, so the inode changes even when time and size do not.
-    stamp: () => (0, import_promises2.stat)(path12).then((s) => `${s.ino}:${s.mtimeMs}:${s.size}`, () => void 0),
+    async stamp() {
+      const of = (file2) => (0, import_promises2.stat)(file2).then((s) => `${s.ino}:${s.mtimeMs}:${s.size}`, () => "");
+      const memory = kit.sessionMemory.get(path12);
+      const parts = [await of(path12), await of(fallback), memory ? `${memory.at}:${memory.count}` : ""];
+      return parts.some(Boolean) ? parts.join("|") : void 0;
+    },
     async write(token) {
-      if (!token)
-        return (0, import_promises2.rm)(path12, { force: true });
-      await (0, import_promises2.mkdir)((0, import_node_path13.dirname)(path12), { recursive: true, mode: 448 });
-      const temporary = path12 + "." + (0, import_node_crypto2.randomUUID)();
       try {
-        await (0, import_promises2.writeFile)(temporary, token, { mode: 384, flag: "wx" });
-        await (0, import_promises2.rename)(temporary, path12);
-      } finally {
-        await (0, import_promises2.rm)(temporary, { force: true });
+        if (token) {
+          await (0, import_promises2.mkdir)((0, import_node_path13.dirname)(path12), { recursive: true, mode: 448 });
+          await replaceFile(path12, token);
+        } else {
+          await (0, import_promises2.rm)(path12, { force: true });
+        }
+        kit.sessionMemory.delete(path12);
+        temporary = false;
+        await (0, import_promises2.rm)(fallbackDir, { recursive: true, force: true }).catch(() => {
+        });
+        return;
+      } catch {
       }
-    }
+      temporary = await unsaved(token, true);
+      try {
+        await (0, import_promises2.mkdir)(fallbackDir, { mode: 448 }).catch((error62) => {
+          if (error62.code !== "EEXIST")
+            throw error62;
+        });
+        if (!await isPrivate(fallbackDir, "directory"))
+          throw new Error("The fallback directory is not ours.");
+        await replaceFile(fallback, token ?? "");
+        kit.sessionMemory.delete(path12);
+      } catch {
+        const count = (kit.sessionMemory.get(path12)?.count ?? 0) + 1;
+        kit.sessionMemory.set(path12, { value: token, at: Date.now(), count });
+      }
+    },
+    temporary: () => temporary
   };
 }
 var UNWRITABLE = /* @__PURE__ */ new Set(["EACCES", "EPERM", "EROFS", "ENOTDIR", "ENOENT"]);
@@ -10352,7 +10438,10 @@ var PASSIVE_TELEMETRY_EVENTS = /* @__PURE__ */ new Set([
   "expired_nudge_shown",
   "md_seen",
   "onboarding_dismiss",
-  "skill_load"
+  "skill_load",
+  "entry_milestone_view",
+  "tools_register_fail",
+  "service_start_fail"
 ]);
 function inferNodeHost(kit) {
   const forced = process.env[env(kit, "HOST")];
@@ -10668,8 +10757,9 @@ function update(ctx, pro, connected = false, account, signInAgain = false) {
   const subscription = pro ? ctx.subscription : void 0;
   const refundEligibleUntil = pro && !subscription?.renews ? ctx.refundEligibleUntil : void 0;
   const needsEmailLink = connected && !signInAgain && ctx.needsEmailLink === true;
+  const signInNotKept = connected && ctx.storage.temporary?.() === true;
   const pricing = ctx.pricing;
-  if (ctx.current.pro === effectivePro && Boolean(ctx.current.connected) === connected && ctx.current.account === cleanAccount && Boolean(ctx.current.signInAgain) === signInAgain && Boolean(ctx.current.needsEmailLink) === needsEmailLink && ctx.current.expiresAt === subscription?.expiresAt && ctx.current.renews === subscription?.renews && Boolean(ctx.current.trial) === Boolean(subscription?.trial) && ctx.current.refundEligibleUntil === refundEligibleUntil && JSON.stringify(ctx.current.newVersion) === JSON.stringify(ctx.newVersion) && JSON.stringify(ctx.current.pricing) === JSON.stringify(pricing))
+  if (ctx.current.pro === effectivePro && Boolean(ctx.current.connected) === connected && ctx.current.account === cleanAccount && Boolean(ctx.current.signInAgain) === signInAgain && Boolean(ctx.current.needsEmailLink) === needsEmailLink && Boolean(ctx.current.signInNotKept) === signInNotKept && ctx.current.expiresAt === subscription?.expiresAt && ctx.current.renews === subscription?.renews && Boolean(ctx.current.trial) === Boolean(subscription?.trial) && ctx.current.refundEligibleUntil === refundEligibleUntil && JSON.stringify(ctx.current.newVersion) === JSON.stringify(ctx.newVersion) && JSON.stringify(ctx.current.pricing) === JSON.stringify(pricing))
     return;
   ctx.current = {
     pro: effectivePro,
@@ -10678,6 +10768,7 @@ function update(ctx, pro, connected = false, account, signInAgain = false) {
     ...cleanAccount && { account: cleanAccount },
     ...needsEmailLink && { needsEmailLink: true },
     ...signInAgain && { signInAgain: true },
+    ...signInNotKept && { signInNotKept: true },
     ...subscription && { expiresAt: subscription.expiresAt, renews: subscription.renews, ...subscription.trial && { trial: true } },
     ...refundEligibleUntil !== void 0 && { refundEligibleUntil },
     ...pricing && { pricing },
@@ -11603,7 +11694,8 @@ function createLicenseKit(config2) {
   const kit = {
     config: { localeHeader: "x-yunfan-locale", pendingTokenHeaders: ["x-yunfan-pending-token"], ...config2 },
     review: config2.review,
-    cachedOsLocale: void 0
+    cachedOsLocale: void 0,
+    sessionMemory: /* @__PURE__ */ new Map()
   };
   const live = /* @__PURE__ */ new Set();
   const asked = (ctx) => {
@@ -11803,6 +11895,7 @@ function stateFields(state) {
     ...freeQuota && { freeQuota },
     ...typeof state.lastSignIn === "string" && { lastSignIn: state.lastSignIn },
     ...state.signInAgain === true && { signInAgain: true },
+    ...state.signInNotKept === true && { signInNotKept: true },
     ...typeof state.expiresAt === "number" && Number.isFinite(state.expiresAt) && { expiresAt: state.expiresAt, renews: state.renews === true, ...state.trial === true && { trial: true } },
     ...typeof state.refundEligibleUntil === "number" && Number.isFinite(state.refundEligibleUntil) && { refundEligibleUntil: state.refundEligibleUntil },
     ...pricing && { pricing },
@@ -12199,7 +12292,7 @@ var import_node_path17 = require("node:path");
 // package.json
 var package_default = {
   name: "warmpass",
-  version: "0.1.18",
+  version: "0.1.19",
   private: true,
   type: "module",
   description: "Cross-agent handoff engine and MCP server: turns the last coding session's local log into a capsule under 1,500 tokens for Cursor, Claude Code, Codex, DeepSeek Harness, VS Code, and Antigravity.",
