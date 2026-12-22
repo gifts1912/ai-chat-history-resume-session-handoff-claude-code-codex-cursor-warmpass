@@ -100,7 +100,7 @@ WarmPass pulls that exact `sessionId` with your new `focus`, distilling locked d
 - **Goal-Directed Focus & Editable Drafts**: Pass an optional `--focus` objective and fine-tune `<next_action>` in the 3-second review panel with live token-savings telemetry.
 - **ML Negative-Metric Guard**: Automatically flags metric regressions and `NaN`/`Inf` divergence alongside failed commands so the next agent never repeats dead ends.
 - **100% Local & Private**: Code, diffs, and transcripts never leave your machine. Secret values are scrubbed automatically before forming the capsule.
-- **5 free handoffs, then one-time lifetime Pro with 7-day full refund**: pulling a session in one repository is one use (again within two hours is the same use; previews never count), and no sign-in is needed. After that, Pro is ¥19.9 lifetime in mainland China (WeChat Pay, 7-day full refund) or $5 lifetime elsewhere (card, 7-day full refund), with no recurring subscription.
+- **Free previews and a free first handoff, then one-time lifetime Pro with 7-day full refund**: listing and previewing sessions is always free. Pulling a session in one repository is one handoff (again within two hours is the same one); the first needs no payment and no sign-in. From the second on, Pro is ¥19.9 lifetime in mainland China (WeChat Pay, 7-day full refund) or $5 lifetime elsewhere (card, 7-day full refund), with no recurring subscription.
 
 ## Links
 
@@ -128,7 +128,7 @@ Free and paid DeepSeek Harness / VS Code / Cursor / Claude Code plugins from the
 - **[i18n Missing Keys & Locale Sync · GlotGrid](https://github.com/gifts1912/GlotGrid)** — 国际化漏翻检查与硬编码扫描 · GlotGrid
 
 <details>
-<summary>All 27 plugins · 全部 27 个插件</summary>
+<summary>All 31 plugins · 全部 31 个插件</summary>
 
 - **[Visual Regression & E2E Testing · ProofStage](https://github.com/gifts1912/ProofStage)** — 视觉回归测试与截图对比 · ProofStage
 - **[Visual Data Pipeline & DAG Workflow · WireDag](https://github.com/gifts1912/WireDag)** — 可视化工作流与数据管道增量重跑 · WireDag
@@ -139,6 +139,9 @@ Free and paid DeepSeek Harness / VS Code / Cursor / Claude Code plugins from the
 - **[ER Diagram & SQL Migration Risk · SchemaDock](https://github.com/gifts1912/SchemaDock)** — 数据库ER图与SQL迁移风险检查 · SchemaDock
 - **[Citation & Reference Checker · CiteProof](https://github.com/gifts1912/citation-reference-checker-citeproof)** — 参考文献核查与虚假引用检查 · CiteProof
 - **[Duplicate Invoice & Expense Report · InvoSift](https://github.com/gifts1912/invoice-duplicate-expense-report-invosift)** — 电子发票查重与报销表 · InvoSift
+- **[AIGC Check & AI Detector · AigcCheck](https://github.com/gifts1912/aigc-check-ai-detector-aigccheck)** — 论文AI率自查与论文改写 · AigcCheck
+- **[Thesis Defense PPT & Slides · DefenseDeck](https://github.com/gifts1912/thesis-defense-ppt-defensedeck)** — 论文答辩PPT与开题报告PPT · DefenseDeck
+- **[Journal Figure & Three-Line Table · PaperPlot](https://github.com/gifts1912/scientific-figure-three-line-table-paperplot)** — 论文作图与三线表 · PaperPlot
 - **[Thesis Format & Word Template · ThesisFit](https://github.com/gifts1912/thesis-format-word-template-thesisfit)** — 毕业论文排版与论文格式调整 · ThesisFit
 - **[Resume Optimizer & JD Match · CVTailor](https://github.com/gifts1912/resume-optimizer-jd-match-cvtailor)** — 简历优化与JD岗位匹配 · CVTailor
 - **[Payslip Generator & Payroll Split · PaySlice](https://github.com/gifts1912/payslip-payroll-split-payslice)** — 工资条拆分与工资表加密 · PaySlice
@@ -151,6 +154,7 @@ Free and paid DeepSeek Harness / VS Code / Cursor / Claude Code plugins from the
 - **[Excel Data Cleaning & Pivot · SheetForge](https://github.com/gifts1912/SheetForge)** — Excel表格数据清洗与数据透视表 · SheetForge
 - **[API Contract Drift & OpenAPI Mock · PactPulse](https://github.com/gifts1912/PactPulse)** — 接口调试与前后端联调 · PactPulse
 - **[AI Refactor & Regression Guard · KeepFix](https://github.com/gifts1912/code-refactoring-regression-guardrail-git-bug-fix-keepfix)** — AI代码重构防回归与Bug修复保护 · KeepFix
+- **[Software Copyright & Source Code · CopyReg](https://github.com/gifts1912/software-copyright-ruanzhu-copyreg)** — 软著申请材料与软著源代码整理 · CopyReg
 
 </details>
 <!-- related-plugins:end -->

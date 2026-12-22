@@ -6,7 +6,7 @@ AI chat history and session handoff across Cursor, Claude Code, Codex, VS Code, 
 
 - 100% local log parsing and secret scrubbing
 - Software Engineering & ML Research dual modes
-- 5 free handoffs without sign-in, then a one-time lifetime purchase: ¥19.9 in China or $5 elsewhere, 7-day full refund, no subscription
+- Previewing sessions is always free and the first handoff is free without sign-in; after that a one-time lifetime purchase: ¥19.9 in China or $5 elsewhere, 7-day full refund, no subscription
 
 Open a new tab in the right sidebar and pick the **WarmPass** card on its guide page to review and resume work from other agents — or, while previewing a file, click **`WarmPass`** in the preview toolbar.
 

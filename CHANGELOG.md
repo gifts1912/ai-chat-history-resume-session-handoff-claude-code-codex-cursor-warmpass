@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.1.17 (2026-12-22)
+
+- Previews are always free, and so is the first handoff. Further handoffs need Pro.
+- The upgrade window says what is free and what the step needs.
+- The payment window can switch between WeChat Pay and a bank card.
+
 ## 0.1.16 (2026-12-21)
 
 - VS Code: the card payment page opens beside the panel instead of over it, so paying no longer hides the panel (with two or more editor groups open it takes a tab as before).
