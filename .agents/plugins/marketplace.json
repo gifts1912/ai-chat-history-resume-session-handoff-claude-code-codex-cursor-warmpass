@@ -4,7 +4,7 @@
     {
       "name": "warmpass",
       "source": "./packages/claude-plugin",
-      "version": "0.1.23",
+      "version": "0.1.25",
       "description": "AI chat history and session handoff for coding agents: resume session context from Claude Code, Codex, Cursor, VS Code or Antigravity, switch agent without pasting transcripts, and keep session memory in a local capsule under 1,500 tokens.",
       "keywords": [
         "session",

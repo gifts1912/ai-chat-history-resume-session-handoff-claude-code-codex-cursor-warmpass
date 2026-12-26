@@ -12645,6 +12645,9 @@ var import_node_net = require("node:net");
 var import_node_path17 = require("node:path");
 var STOP_FRESH_MS = 3 * 6e4;
 
+// ../../packages/kit-node/dist/open-url.js
+var import_node_child_process3 = require("node:child_process");
+
 // src/product.ts
 var import_node_os9 = require("node:os");
 var import_node_path18 = require("node:path");
@@ -12652,7 +12655,7 @@ var import_node_path18 = require("node:path");
 // package.json
 var package_default = {
   name: "warmpass",
-  version: "0.1.23",
+  version: "0.1.25",
   private: true,
   type: "module",
   description: "Cross-agent handoff engine and MCP server: turns the last coding session's local log into a capsule under 1,500 tokens for Cursor, Claude Code, Codex, DeepSeek Harness, VS Code, and Antigravity.",
@@ -12721,8 +12724,7 @@ var PRODUCT_CONFIG = {
   entitlement: "warmpass.pro",
   appName: "WarmPass",
   homeDir: ".warmpass",
-  trialDays: 0,
-  refundDays: 7
+  trialDays: 0
 };
 var PRICE = { zh: "\xA519.9", en: "$5", fen: 1990, cents: 500 };
 
@@ -42490,7 +42492,7 @@ var StdioServerTransport = class {
 };
 
 // src/core/workspace.ts
-var import_node_child_process3 = require("node:child_process");
+var import_node_child_process4 = require("node:child_process");
 var import_node_crypto6 = __toESM(require("node:crypto"), 1);
 var import_node_fs17 = __toESM(require("node:fs"), 1);
 var import_node_path22 = __toESM(require("node:path"), 1);
@@ -42647,7 +42649,7 @@ function readGitBranchFast(repoRoot) {
 }
 var GIT_BASE_ARGS = ["-c", "core.quotePath=false"];
 function runGit(repoRoot, args) {
-  return (0, import_node_child_process3.execFileSync)("git", [...GIT_BASE_ARGS, ...args], {
+  return (0, import_node_child_process4.execFileSync)("git", [...GIT_BASE_ARGS, ...args], {
     cwd: repoRoot,
     encoding: "utf8",
     timeout: 1500,
@@ -47640,9 +47642,9 @@ var ProRequired = class extends Error {
     this.name = "ProRequired";
   }
 };
-var PRO_REQUIRED_MCP = `The 1 free WarmPass handoff is used up. New handoffs need Pro: ${PRICE.zh} lifetime (7-day full refund) in mainland China or ${PRICE.en} lifetime (7-day full refund) elsewhere. Nothing was done; previewing sessions stays free. Tell the user that, and stop. Do not work around it.`;
+var PRO_REQUIRED_MCP = `The 1 free WarmPass handoff is used up. New handoffs need Pro: ${PRICE.zh} lifetime in mainland China or ${PRICE.en} lifetime elsewhere. Nothing was done; previewing sessions stays free. Tell the user that, and stop. Do not work around it.`;
 function proRequiredText(locale) {
-  return locale === "zh" ? `WarmPass \u7684 1 \u6B21\u514D\u8D39\u63A5\u529B\u5DF2\u7528\u5B8C\uFF0C\u65B0\u7684\u63A5\u529B\u9700\u8981 Pro\uFF08${PRICE.zh} \u7EC8\u8EAB\u4E70\u65AD\uFF0C7 \u5929\u65E0\u7406\u7531\u9000\u6B3E\uFF09\uFF0C\u9884\u89C8\u4ECD\u7136\u514D\u8D39\u3002\u8FD0\u884C \`warmpass serve\` \u5F00\u901A\u6216\u767B\u5F55\u3002` : `Your free WarmPass handoff is used up. New handoffs need Pro (${PRICE.en} lifetime, 7-day full refund); previews stay free. Run \`warmpass serve\` to buy or sign in.`;
+  return locale === "zh" ? `WarmPass \u7684 1 \u6B21\u514D\u8D39\u63A5\u529B\u5DF2\u7528\u5B8C\uFF0C\u65B0\u7684\u63A5\u529B\u9700\u8981 Pro\uFF08${PRICE.zh} \u7EC8\u8EAB\u4E70\u65AD\uFF09\uFF0C\u9884\u89C8\u4ECD\u7136\u514D\u8D39\u3002\u8FD0\u884C \`warmpass serve\` \u5F00\u901A\u6216\u767B\u5F55\u3002` : `Your free WarmPass handoff is used up. New handoffs need Pro (${PRICE.en} lifetime); previews stay free. Run \`warmpass serve\` to buy or sign in.`;
 }
 function normalizeRouteHostKey(raw) {
   const s = (raw || "").trim().toLowerCase();

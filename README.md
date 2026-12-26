@@ -100,7 +100,7 @@ WarmPass pulls that exact `sessionId` with your new `focus`, distilling locked d
 - **Goal-Directed Focus & Editable Drafts**: Pass an optional `--focus` objective and fine-tune `<next_action>` in the 3-second review panel with live token-savings telemetry.
 - **ML Negative-Metric Guard**: Automatically flags metric regressions and `NaN`/`Inf` divergence alongside failed commands so the next agent never repeats dead ends.
 - **100% Local & Private**: Code, diffs, and transcripts never leave your machine. Secret values are scrubbed automatically before forming the capsule.
-- **Free previews and a free first handoff, then one-time lifetime Pro with 7-day full refund**: listing and previewing sessions is always free. Pulling a session in one repository is one handoff (again within two hours is the same one); the first needs no payment and no sign-in. From the second on, Pro is ¥19.9 lifetime in mainland China (WeChat Pay, 7-day full refund) or $5 lifetime elsewhere (card, 7-day full refund), with no recurring subscription.
+- **Free previews and a free first handoff, then one-time lifetime Pro**: listing and previewing sessions is always free. Pulling a session in one repository is one handoff (again within two hours is the same one); the first needs no payment and no sign-in. From the second on, Pro is ¥19.9 lifetime in mainland China (WeChat Pay) or $5 lifetime elsewhere (card), with no recurring subscription.
 
 ## Links
 
