@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.26 (2026-12-28)
+
+- Keep chat handoff tools available after a partial registration failure and release them on workspace close.
+
 ## 0.1.25 (2026-12-26)
 
 - Billing & Account UI: Remove legacy 7-day refund copy and in-plugin refund button across web panels, paywall banners, and skill guides.

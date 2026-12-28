@@ -32,9 +32,11 @@
     { id: "aigccheck", name: "AigcCheck", homeDir: ".aigccheck" },
     { id: "archlens", name: "ArchLens", homeDir: ".archlens" },
     { id: "bidmatch", name: "BidMatch", homeDir: ".bidmatch" },
+    { id: "briefcheck", name: "BriefCheck", homeDir: ".briefcheck" },
     { id: "citeproof", name: "CiteProof", homeDir: ".citeproof" },
     { id: "claimdiff", name: "ClaimDiff", homeDir: ".claimdiff" },
     { id: "copyreg", name: "CopyReg", homeDir: ".copyreg" },
+    { id: "crosspost", name: "CrossPost", homeDir: ".crosspost" },
     { id: "cvtailor", name: "CVTailor", homeDir: ".cvtailor" },
     { id: "defensedeck", name: "DefenseDeck", homeDir: ".defensedeck" },
     { id: "demoredo", name: "DemoRedo", homeDir: ".demoredo" },
@@ -55,10 +57,12 @@
     { id: "paperlucid", name: "PaperLucid", homeDir: ".paperlucid" },
     { id: "paperplot", name: "PaperPlot", homeDir: ".paperplot" },
     { id: "payslice", name: "PaySlice", homeDir: ".payslice" },
+    { id: "penprint", name: "PenPrint", homeDir: ".penprint" },
     { id: "pixpeek", name: "PixPeek", homeDir: ".pixpeek" },
     { id: "plaintone", name: "PlainTone", homeDir: ".plaintone" },
     { id: "planvas", name: "Planvas", homeDir: ".planvas" },
     { id: "playpeek", name: "PlayPeek", homeDir: ".playpeek" },
+    { id: "postguard", name: "PostGuard", homeDir: ".postguard" },
     { id: "proofstage", name: "ProofStage", homeDir: ".proofstage" },
     { id: "redmast", name: "RedMast", homeDir: ".redmast" },
     { id: "schemadock", name: "SchemaDock", homeDir: ".schemadock" },
@@ -1275,7 +1279,7 @@
     frame.title = title;
     frame.referrerPolicy = "no-referrer";
     frame.allow = "payment *";
-    frame.setAttribute("sandbox", "allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox");
+    frame.setAttribute("sandbox", "allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation");
     let heard = false;
     let alive = false;
     const giveUp = () => {
