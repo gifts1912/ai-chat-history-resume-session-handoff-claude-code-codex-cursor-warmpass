@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.27 (2026-12-28)
+
+- Fixed WeChat Pay QR codes getting cut off in short sidebars. A checkout view is counted only after the code loads and is visible.
+
 ## 0.1.26 (2026-12-28)
 
 - Keep chat handoff tools available after a partial registration failure and release them on workspace close.

@@ -9045,6 +9045,15 @@ var DAY_MS = 24 * 60 * 60 * 1e3;
 function trialMs(config2) {
   return config2.trialDays * DAY_MS;
 }
+function trialDeadline(config2, start) {
+  if (config2.trialPeriod !== "month")
+    return start + trialMs(config2);
+  const end = new Date(start);
+  const day = end.getDate();
+  end.setMonth(end.getMonth() + 2, 0);
+  end.setDate(Math.min(day, end.getDate()));
+  return end.getTime();
+}
 function hasAccess(state, now = Date.now()) {
   return state.pro || (state.trialUntil ?? 0) > now || state.freeQuota?.activeAllowed === true;
 }
@@ -9771,7 +9780,7 @@ async function localTrial(kit) {
     }
   }
   if (value === void 0)
-    return { deadline: Date.now() + trialMs(kit.config), startedNow: false };
+    return { deadline: trialDeadline(kit.config, Date.now()), startedNow: false };
   let started = Number(value);
   if (!Number.isSafeInteger(started) || started <= 0 || started > Date.now()) {
     started = Date.now();
@@ -9786,7 +9795,7 @@ async function localTrial(kit) {
       });
     }
   }
-  return { deadline: started + trialMs(kit.config), startedNow };
+  return { deadline: trialDeadline(kit.config, started), startedNow };
 }
 
 // ../../packages/kit-node/dist/promo.js
@@ -10903,7 +10912,7 @@ function toLivePricing(entry2) {
     priceZh: entry2.priceCny,
     ...typeof entry2.priceCents === "number" && entry2.priceCents > 0 && { priceCents: entry2.priceCents },
     ...typeof entry2.priceUsd === "string" && entry2.priceUsd && { priceEn: entry2.priceUsd },
-    ...entry2.billingPeriod === "month" && { billingPeriod: "month" },
+    ...entry2.billingPeriod && { billingPeriod: entry2.billingPeriod },
     ...entry2.passPeriod === "year" && { passPeriod: "year" },
     ...entry2.cardBillingPeriod && { cardBillingPeriod: entry2.cardBillingPeriod },
     ...typeof entry2.trialDays === "number" && entry2.trialDays > 0 && { trialDays: entry2.trialDays },
@@ -12225,7 +12234,7 @@ function copyLivePricing(raw) {
     priceZh: raw.priceZh,
     ...typeof raw.priceCents === "number" && { priceCents: raw.priceCents },
     ...typeof raw.priceEn === "string" && { priceEn: raw.priceEn },
-    ...raw.billingPeriod === "month" && { billingPeriod: "month" },
+    ...(raw.billingPeriod === "month" || raw.billingPeriod === "year") && { billingPeriod: raw.billingPeriod },
     ...raw.passPeriod === "year" && { passPeriod: "year" },
     ...raw.cardBillingPeriod && { cardBillingPeriod: raw.cardBillingPeriod },
     ...typeof raw.trialDays === "number" && { trialDays: raw.trialDays },
@@ -12659,7 +12668,7 @@ var import_node_path18 = require("node:path");
 // package.json
 var package_default = {
   name: "warmpass",
-  version: "0.1.26",
+  version: "0.1.27",
   private: true,
   type: "module",
   description: "Cross-agent handoff engine and MCP server: turns the last coding session's local log into a capsule under 1,500 tokens for Cursor, Claude Code, Codex, DeepSeek Harness, VS Code, and Antigravity.",
