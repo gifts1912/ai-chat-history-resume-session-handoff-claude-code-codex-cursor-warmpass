@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.30 - 2026-12-30
+
+- Distinguish empty session searches from successful transfers and explain how to preview a session.
+
 ## 0.1.28 (2026-12-29)
 
 - Retry a temporarily occupied tool name once during a DeepSeek Harness reload and cancel pending registration when the workspace closes.
