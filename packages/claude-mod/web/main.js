@@ -1,5 +1,21 @@
 "use strict";
 (() => {
+  // src/core/selected-failure.ts
+  function selectedFailure(capsule, disabled) {
+    const last = capsule.workspace.lastFailedCmd;
+    if (!last) return;
+    const cmd = last.cmd.trim();
+    if (!cmd) return;
+    return capsule.deadEnds.some((item) => (disabled ? disabled.has(item.id) : item.enabled === false) && (item.approach.includes(cmd) || item.whyFailed.includes(cmd) || item.approach.trim().length > 3 && cmd.includes(item.approach.trim()))) ? void 0 : last;
+  }
+  function selectedAction(capsule, action, disabled) {
+    const en = action.startsWith("First find and fix the error from ");
+    if (!en && !action.startsWith("\u5148\u5B9A\u4F4D\u5E76\u4FEE\u590D\u547D\u4EE4")) return action;
+    const command = action.match(/\x60([^\x60]+)\x60/)?.[1];
+    if (!command || !capsule.deadEnds.some((item) => (disabled ? disabled.has(item.id) : item.enabled === false) && (item.approach.includes(command) || item.whyFailed.includes(command)))) return action;
+    return en ? "Continue with the current sub-goal." : "\u7EE7\u7EED\u63A8\u8FDB\u5F53\u524D\u5B50\u76EE\u6807\u3002";
+  }
+
   // ../../packages/kit-core/dist/host-policy.js
   var NO_PURCHASE_HOSTS = /* @__PURE__ */ new Set(["codex", "chatgpt"]);
   var purchaseAllowed = (host) => !NO_PURCHASE_HOSTS.has((host ?? "").trim().toLowerCase());
@@ -5129,6 +5145,7 @@ ${item.body}`;
       "nothingToPull": "\u5F53\u524D\u4ED3\u5E93\u672A\u627E\u5230\u53EF\u84B8\u998F\u7684\u8DE8\u5BBF\u4E3B\u5386\u53F2\u4F1A\u8BDD\u3002",
       "apiKeySaved": "\u5DF2\u4FDD\u5B58\u672C\u673A\u5BC6\u94A5\uFF08\u8F93\u5165\u65B0\u503C\u53EF\u8986\u76D6\uFF09",
       "copied": "\u5DF2\u590D\u5236\u63A5\u529B\u5185\u5BB9",
+      "reviewEmpty": "\u8BF7\u81F3\u5C11\u4FDD\u7559\u4E00\u9879\u5931\u8D25\u8BB0\u5F55\u540E\u518D\u590D\u5236\u3002",
       "copyFailed": "\u590D\u5236\u5931\u8D25\uFF0C\u8BF7\u9009\u4E2D\u540E\u624B\u52A8\u590D\u5236",
       "saved": "\u5DF2\u4FDD\u5B58\uFF08\u6743\u9650 0600\uFF09",
       "saveFailed": "\u4FDD\u5B58\u5931\u8D25",
@@ -5207,6 +5224,7 @@ ${item.body}`;
       "nothingToPull": "No session from another agent was found for this repository.",
       "apiKeySaved": "A key is saved on this computer (type a new one to replace it)",
       "copied": "Copied",
+      "reviewEmpty": "Select at least one failed attempt before copying.",
       "copyFailed": "Copy failed, select the text and copy it",
       "saved": "Saved (mode 0600)",
       "saveFailed": "Could not save",
@@ -5437,7 +5455,7 @@ ${item.body}`;
     }
     function preview(capsule) {
       const deadEnds = capsule.deadEnds.filter((item) => !state.disabled.has(item.id));
-      const effectiveNextAction = state.nextActionDraft.trim() || capsule.nextAction;
+      const effectiveNextAction = selectedAction(capsule, state.nextActionDraft.trim() || capsule.nextAction, state.disabled);
       const effectiveFocus = focusInput?.value.trim() || capsule.focus || "";
       const lines = [
         `<warmpass_handoff version="${capsule.version}" id="${capsule.id}" source="${capsule.sourceHost}" mode="${state.mode}" captured_at="${capsule.capturedAt}">`,
@@ -5474,8 +5492,8 @@ ${item.body}`;
         lines.push("- dirty: (working tree clean)");
       }
       for (const diagnostic of capsule.workspace.activeDiagnostics) lines.push(`- diagnostic: ${diagnostic}`);
-      if (capsule.workspace.lastFailedCmd) {
-        const failed = capsule.workspace.lastFailedCmd;
+      const failed = selectedFailure(capsule, state.disabled);
+      if (failed) {
         lines.push(`- last_failed_cmd (exit=${failed.exitCode}): ${failed.cmd}`);
         if (failed.stderrTail) lines.push(`  stderr_tail: ${failed.stderrTail.split(/\r?\n/).slice(-6).join(" | ")}`);
       }
@@ -5483,10 +5501,13 @@ ${item.body}`;
       return lines.join("\n");
     }
     function showPreview() {
-      state.handoff = state.capsule ? preview(state.capsule) : "";
+      const items = state.capsule?.deadEnds ?? [];
+      const emptySelection = items.length > 0 && items.every((item) => state.disabled.has(item.id));
+      $2("#btn-inject").disabled = emptySelection;
+      state.handoff = state.capsule && !emptySelection ? preview(state.capsule) : "";
       $2("#handoff-output").value = state.handoff;
       const tokens = estimateUiTokens(state.handoff);
-      $2("#char-budget").textContent = state.handoff ? `${state.handoff.length} chars (~${tokens} / 1,500 Tokens)` : "";
+      $2("#char-budget").textContent = emptySelection ? t("reviewEmpty") : state.handoff ? `${state.handoff.length} chars (~${tokens} / 1,500 Tokens)` : "";
       if (state.capsule) {
         renderSavingsBadges(state.capsule, tokens);
       }

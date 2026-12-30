@@ -12724,7 +12724,7 @@ var import_node_path18 = require("node:path");
 // package.json
 var package_default = {
   name: "warmpass",
-  version: "0.1.30",
+  version: "0.1.31",
   private: true,
   type: "module",
   description: "Cross-agent handoff engine and MCP server: turns the last coding session's local log into a capsule under 1,500 tokens for Cursor, Claude Code, Codex, DeepSeek Harness, VS Code, and Antigravity.",
@@ -43548,7 +43548,7 @@ var Decompress = /* @__PURE__ */ (function() {
 // src/core/redact.ts
 var SECRET_PATTERNS = [
   /\bsk-ant-[A-Za-z0-9_-]{16,}\b/g,
-  /\bsk-[A-Za-z0-9_-]{16,}\b/g,
+  /\bsk-[A-Za-z0-9_-]{12,}\b/g,
   /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g,
   /\bgithub_pat_[A-Za-z0-9_]{20,}\b/g,
   /\bhf_[A-Za-z0-9]{20,}\b/g,
@@ -46882,6 +46882,22 @@ async function distillStage2(stage1, options) {
   };
 }
 
+// src/core/selected-failure.ts
+function selectedFailure(capsule, disabled) {
+  const last = capsule.workspace.lastFailedCmd;
+  if (!last) return;
+  const cmd = last.cmd.trim();
+  if (!cmd) return;
+  return capsule.deadEnds.some((item) => (disabled ? disabled.has(item.id) : item.enabled === false) && (item.approach.includes(cmd) || item.whyFailed.includes(cmd) || item.approach.trim().length > 3 && cmd.includes(item.approach.trim()))) ? void 0 : last;
+}
+function selectedAction(capsule, action, disabled) {
+  const en = action.startsWith("First find and fix the error from ");
+  if (!en && !action.startsWith("\u5148\u5B9A\u4F4D\u5E76\u4FEE\u590D\u547D\u4EE4")) return action;
+  const command = action.match(/\x60([^\x60]+)\x60/)?.[1];
+  if (!command || !capsule.deadEnds.some((item) => (disabled ? disabled.has(item.id) : item.enabled === false) && (item.approach.includes(command) || item.whyFailed.includes(command)))) return action;
+  return en ? "Continue with the current sub-goal." : "\u7EE7\u7EED\u63A8\u8FDB\u5F53\u524D\u5B50\u76EE\u6807\u3002";
+}
+
 // src/core/formatter.ts
 function applyDeadEndSelection(capsule, disabledDeadEndIds) {
   if (!disabledDeadEndIds) return capsule;
@@ -46965,8 +46981,8 @@ function renderHandoff(capsule, layout) {
   for (const diag of capsule.workspace.activeDiagnostics.slice(0, layout.diagnostics)) {
     lines.push(`- diagnostic: ${inlineText(diag, max)}`);
   }
-  if (capsule.workspace.lastFailedCmd) {
-    const fc = capsule.workspace.lastFailedCmd;
+  const fc = selectedFailure(capsule);
+  if (fc) {
     lines.push(`- last_failed_cmd (exit=${fc.exitCode}): ${inlineText(fc.cmd, max)}`);
     if (layout.stderrLines > 0) {
       const compactTail = fc.stderrTail.split(/\r?\n/).slice(-layout.stderrLines).join(" | ");
@@ -46977,7 +46993,7 @@ function renderHandoff(capsule, layout) {
   }
   lines.push(`</workspace>`);
   lines.push(`<goal_now>${inlineText(capsule.goalNow, max)}</goal_now>`);
-  lines.push(`<next_action>${inlineText(capsule.nextAction, Math.max(max, 120))}</next_action>`);
+  lines.push(`<next_action>${inlineText(selectedAction(capsule, capsule.nextAction), Math.max(max, 120))}</next_action>`);
   lines.push(`</warmpass_handoff>`);
   return lines.join("\n");
 }
